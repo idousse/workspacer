@@ -22,8 +22,18 @@ export const WindowApi = {
     return win != null;
   },
 
+  /**
+   * Normal (non-popup/devtools) windows, excluding incognito ones.
+   * windowTypes:["normal"] alone isn't enough — Chrome marks incognito
+   * windows as type "normal" too, just with incognito:true. If an
+   * incognito window got picked as the managed "main" window, every
+   * workspace switch would try to move tabs across the incognito/regular
+   * boundary, which Chrome flatly refuses — those moves would silently
+   * fail via safeCall, leaving things in a broken half-state.
+   */
   async getAllNormalWindows() {
-    return safeCall(() => chrome.windows.getAll({ windowTypes: ["normal"] }), []);
+    const windows = await safeCall(() => chrome.windows.getAll({ windowTypes: ["normal"] }), []);
+    return windows.filter((w) => !w.incognito);
   },
 
   async tabsInWindow(windowId, query = {}) {

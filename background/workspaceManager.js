@@ -40,7 +40,14 @@ export const WorkspaceManager = {
   async bootstrap() {
     const windows = await WindowApi.getAllNormalWindows();
     const focused = windows.find((w) => w.focused) || windows[0];
-    if (!focused) return;
+    if (!focused) {
+      // Either no windows at all, or the only open windows are incognito
+      // (deliberately excluded — see getAllNormalWindows). Nothing to
+      // manage until a regular window exists; bootstrap() runs again on
+      // the next onInstalled/onStartup.
+      console.warn("[VividWorkspaces] bootstrap: no eligible (non-incognito) window found, skipping");
+      return;
+    }
 
     const prior = await Storage.read();
 
