@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vivid Workspaces</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <ul id="workspaceList" class="workspace-list"></ul>
+
+  <button id="newWorkspaceBtn" class="new-btn">+ New workspace</button>
+
+  <template id="workspaceTemplate">
+    <li class="workspace-row">
+      <span class="color-dot"></span>
+      <span class="ws-info">
+        <span class="ws-title"></span>
+        <span class="ws-count"></span>
+      </span>
+      <span class="sound-icon" title="Playing sound">🔊</span>
+      <span class="check">✓</span>
+      <button class="move-btn" title="Move current tab here">↪</button>
+      <button class="rename-btn" title="Rename workspace">✎</button>
+      <button class="delete-btn" title="Delete workspace">✕</button>
+    </li>
+  </template>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

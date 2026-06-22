@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Vivid Workspaces",
+  "version": "1.0.0",
+  "description": "Vivaldi-style workspaces using real Chrome windows — tabs never reload when you switch.",
+  "permissions": ["tabs", "windows", "storage", "commands"],
+  "background": {
+    "service_worker": "background/index.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Vivid Workspaces",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+W" }
+    },
+    "switch-workspace-next": {
+      "suggested_key": { "default": "Ctrl+Shift+Down" },
+      "description": "Switch to next workspace"
+    },
+    "switch-workspace-prev": {
+      "suggested_key": { "default": "Ctrl+Shift+Up" },
+      "description": "Switch to previous workspace"
+    }
+  }
+}
