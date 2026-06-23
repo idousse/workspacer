@@ -131,6 +131,91 @@ export const WorkspaceManager = {
   },
 
   /**
+   * Adopt a window the user already has open (one they made with Cmd/Ctrl+N,
+   * not something this extension created) as a brand-new workspace. Unlike
+   * createWorkspace, there's no tab-moving for the new workspace's own
+   * content — the window itself simply BECOMES the new main window, so its
+   * tabs never move and never reload. The previously-active workspace's
+   * tabs get evacuated out of the old main window into their own
+   * background window first, exactly like a normal switchWorkspace.
+   */
+  async adoptWindowAsWorkspace(windowId, title) {
+    const win = await WindowApi.getWindow(windowId);
+    if (!win) {
+      console.warn("[VividWorkspaces] adoptWindowAsWorkspace: window not found", windowId);
+      return false;
+    }
+    if (win.incognito) {
+      console.warn("[VividWorkspaces] adoptWindowAsWorkspace: refusing to adopt an incognito window");
+      return false;
+    }
+
+    const state = await Storage.read();
+    if (windowId === state.mainWindowId) {
+      console.warn("[VividWorkspaces] adoptWindowAsWorkspace: window is already the active workspace");
+      return false;
+    }
+    const alreadyTracked = Object.values(state.workspaces).some((w) => w.backgroundWindowId === windowId);
+    if (alreadyTracked) {
+      console.warn("[VividWorkspaces] adoptWindowAsWorkspace: window already belongs to a workspace");
+      return false;
+    }
+
+    const outgoingId = state.activeWorkspaceId;
+    let outgoingWindowId = null;
+
+    // Evacuate the current main window's tabs (if any) before repointing
+    // mainWindowId — same reasoning as switchWorkspace: never let a window
+    // hit zero tabs, and never lose the outgoing workspace's content.
+    if (outgoingId && await WindowApi.windowExists(state.mainWindowId)) {
+      const oldTabs = await WindowApi.tabsInWindow(state.mainWindowId, { pinned: false });
+      const oldTabIds = oldTabs.map((t) => t.id);
+      if (oldTabIds.length > 0) {
+        const [first, ...rest] = oldTabIds;
+        const evacWin = await WindowApi.createWindowFromTab(first);
+        if (!evacWin) {
+          console.error("[VividWorkspaces] adoptWindowAsWorkspace: failed to evacuate current workspace's tabs, aborting adopt");
+          return false;
+        }
+        outgoingWindowId = evacWin.id;
+        await WindowApi.moveTabs(rest, evacWin.id);
+        for (const tabId of oldTabIds) {
+          await WindowApi.setAutoDiscardable(tabId, true);
+        }
+      }
+    }
+
+    const newId = Storage.uuid();
+    const usedColors = Object.values(state.workspaces).map((w) => w.color);
+    const pickedColor = Storage.COLORS.find((c) => !usedColors.includes(c)) || Storage.COLORS[state.order.length % Storage.COLORS.length];
+
+    const newTabs = await WindowApi.tabsInWindow(windowId, { pinned: false });
+    for (const tab of newTabs) {
+      await WindowApi.setAutoDiscardable(tab.id, false);
+    }
+
+    await Storage.mutate((s) => {
+      if (outgoingId && s.workspaces[outgoingId]) {
+        s.workspaces[outgoingId].backgroundWindowId = outgoingWindowId;
+      }
+      s.workspaces[newId] = {
+        id: newId,
+        title: title || "New Workspace",
+        color: pickedColor,
+        backgroundWindowId: null,
+        createdAt: Date.now()
+      };
+      s.order.push(newId);
+      s.mainWindowId = windowId;
+      s.activeWorkspaceId = newId;
+    });
+
+    await WindowApi.focusWindow(windowId);
+    notifyPanel({ type: "workspaces-changed" });
+    return true;
+  },
+
+  /**
    * Switch the active workspace. Order matters here: we bring the target
    * workspace's tabs (or a fresh blank tab, if it's empty) INTO main
    * first, while the outgoing tabs are still sitting there as a buffer —
@@ -325,9 +410,12 @@ export const WorkspaceManager = {
    * Snapshot for the panel: every workspace with its tab list (title,
    * favicon, url) pulled live from its window — works whether that window
    * is main (active) or minimized (inactive), since chrome.tabs.query
-   * doesn't care about window visibility.
+   * doesn't care about window visibility. requestingWindowId (the window
+   * the popup was opened from) lets the panel offer "adopt this window as
+   * a workspace" when that window isn't part of the system at all — not
+   * main, not any workspace's background window.
    */
-  async getSnapshot() {
+  async getSnapshot(requestingWindowId) {
     const state = await Storage.read();
     const workspaces = [];
     for (const id of state.order) {
@@ -353,7 +441,17 @@ export const WorkspaceManager = {
         tabs: tabs.map((t) => ({ id: t.id, title: t.title, url: t.url, favIconUrl: t.favIconUrl, audible: isAudible(t) }))
       });
     }
-    return { activeWorkspaceId: state.activeWorkspaceId, mainWindowId: state.mainWindowId, workspaces };
+
+    let unmanagedWindowId = null;
+    if (requestingWindowId != null && requestingWindowId !== state.mainWindowId) {
+      const isBackgroundWindow = Object.values(state.workspaces).some((w) => w.backgroundWindowId === requestingWindowId);
+      if (!isBackgroundWindow) {
+        const win = await WindowApi.getWindow(requestingWindowId);
+        if (win && !win.incognito) unmanagedWindowId = requestingWindowId;
+      }
+    }
+
+    return { activeWorkspaceId: state.activeWorkspaceId, mainWindowId: state.mainWindowId, workspaces, unmanagedWindowId };
   },
 
   /**

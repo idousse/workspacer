@@ -22,6 +22,11 @@ export const WindowApi = {
     return win != null;
   },
 
+  async getWindow(windowId) {
+    if (windowId == null) return null;
+    return safeCall(() => chrome.windows.get(windowId));
+  },
+
   /**
    * Normal (non-popup/devtools) windows, excluding incognito ones.
    * windowTypes:["normal"] alone isn't enough — Chrome marks incognito
