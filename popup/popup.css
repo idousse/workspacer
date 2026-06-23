@@ -28,12 +28,20 @@ body {
 .workspace-row:hover { background: #3c3d40; }
 .workspace-row.active { background: #34373c; }
 
-.color-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.ws-icon {
   flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
 }
+.ws-icon:hover { background: #4a4b4e; }
 
 .ws-info {
   flex: 1 1 auto;
@@ -126,3 +134,54 @@ body {
   cursor: pointer;
 }
 .adopt-btn:hover { background: #3c3d40; }
+
+.icon-picker {
+  padding: 8px 10px 10px 10px;
+  background: #232427;
+  border-radius: 8px;
+  margin-bottom: 2px;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.icon-option {
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 16px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.icon-option:hover { background: #3c3d40; }
+.icon-option.selected { background: #34373c; outline: 1px solid #8ab4f8; }
+
+.add-emoji-form {
+  display: flex;
+  gap: 6px;
+}
+.add-emoji-input {
+  flex: 1 1 auto;
+  background: #1f2023;
+  color: #e8eaed;
+  border: 1px solid #5f6368;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 13px;
+  font-family: inherit;
+  min-width: 0;
+}
+.add-emoji-form button {
+  border: none;
+  border-radius: 4px;
+  background: #3c3d40;
+  color: #e8eaed;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.add-emoji-form button:hover { background: #46474a; }

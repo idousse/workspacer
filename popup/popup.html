@@ -14,7 +14,7 @@
 
   <template id="workspaceTemplate">
     <li class="workspace-row">
-      <span class="color-dot"></span>
+      <button class="ws-icon" title="Change icon"></button>
       <span class="ws-info">
         <span class="ws-title"></span>
         <span class="ws-count"></span>
@@ -24,6 +24,16 @@
       <button class="move-btn" title="Move current tab here">↪</button>
       <button class="rename-btn" title="Rename workspace">✎</button>
       <button class="delete-btn" title="Delete workspace">✕</button>
+    </li>
+  </template>
+
+  <template id="iconPickerTemplate">
+    <li class="icon-picker">
+      <div class="icon-grid"></div>
+      <form class="add-emoji-form">
+        <input type="text" class="add-emoji-input" placeholder="Add emoji (⌃⌘Space)" maxlength="8" />
+        <button type="submit">Add</button>
+      </form>
     </li>
   </template>
 
