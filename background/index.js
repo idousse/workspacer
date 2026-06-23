@@ -48,9 +48,11 @@ async function handleMessage(message) {
 
   switch (type) {
     case "get-snapshot":
-      return WorkspaceManager.getSnapshot();
+      return WorkspaceManager.getSnapshot(payload?.windowId);
     case "create-workspace":
       return { id: await WorkspaceManager.createWorkspace(payload) };
+    case "adopt-window":
+      return { ok: await WorkspaceManager.adoptWindowAsWorkspace(payload.windowId, payload.title) };
     case "switch-workspace":
       return { ok: await WorkspaceManager.switchWorkspace(payload.workspaceId) };
     case "rename-workspace":
