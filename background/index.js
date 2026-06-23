@@ -57,8 +57,10 @@ async function handleMessage(message) {
       return { ok: await WorkspaceManager.switchWorkspace(payload.workspaceId) };
     case "rename-workspace":
       return { ok: await WorkspaceManager.renameWorkspace(payload.workspaceId, payload.title) };
-    case "recolor-workspace":
-      return { ok: await WorkspaceManager.recolorWorkspace(payload.workspaceId, payload.color) };
+    case "set-workspace-icon":
+      return { ok: await WorkspaceManager.setWorkspaceIcon(payload.workspaceId, payload.icon) };
+    case "add-custom-emoji":
+      return { ok: await WorkspaceManager.addCustomEmoji(payload.emoji) };
     case "delete-workspace":
       return { ok: await WorkspaceManager.deleteWorkspace(payload.workspaceId, payload) };
     case "move-tab-to-workspace":

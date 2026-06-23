@@ -24,6 +24,12 @@ function isAudible(tab) {
   return Boolean(tab.audible) && !tab.mutedInfo?.muted;
 }
 
+/** Pick the first palette emoji not already in use by an existing workspace, cycling if they're all taken. */
+function pickIcon(state, palette) {
+  const used = Object.values(state.workspaces).map((w) => w.icon);
+  return palette.find((e) => !used.includes(e)) || palette[state.order.length % palette.length];
+}
+
 export const WorkspaceManager = {
   /**
    * First-run / post-restart bootstrap. Window IDs from the previous
@@ -61,7 +67,7 @@ export const WorkspaceManager = {
         state.workspaces[id] = {
           id,
           title: "Main",
-          color: Storage.COLORS[0],
+          icon: Storage.DEFAULT_EMOJIS[0],
           backgroundWindowId: null,
           createdAt: Date.now()
         };
@@ -99,11 +105,11 @@ export const WorkspaceManager = {
    * its window lazily, the first time it's switched to or a tab is
    * dropped on it.
    */
-  async createWorkspace({ title, color, tabIds } = {}) {
+  async createWorkspace({ title, icon, tabIds } = {}) {
     const state = await Storage.read();
     const id = Storage.uuid();
-    const usedColors = Object.values(state.workspaces).map((w) => w.color);
-    const pickedColor = color || Storage.COLORS.find((c) => !usedColors.includes(c)) || Storage.COLORS[state.order.length % Storage.COLORS.length];
+    const palette = [...Storage.DEFAULT_EMOJIS, ...state.customEmojis];
+    const pickedIcon = icon || pickIcon(state, palette);
 
     let backgroundWindowId = null;
     if (tabIds && tabIds.length > 0) {
@@ -119,7 +125,7 @@ export const WorkspaceManager = {
       s.workspaces[id] = {
         id,
         title: title || "New Workspace",
-        color: pickedColor,
+        icon: pickedIcon,
         backgroundWindowId,
         createdAt: Date.now()
       };
@@ -186,8 +192,8 @@ export const WorkspaceManager = {
     }
 
     const newId = Storage.uuid();
-    const usedColors = Object.values(state.workspaces).map((w) => w.color);
-    const pickedColor = Storage.COLORS.find((c) => !usedColors.includes(c)) || Storage.COLORS[state.order.length % Storage.COLORS.length];
+    const palette = [...Storage.DEFAULT_EMOJIS, ...state.customEmojis];
+    const pickedIcon = pickIcon(state, palette);
 
     const newTabs = await WindowApi.tabsInWindow(windowId, { pinned: false });
     for (const tab of newTabs) {
@@ -201,7 +207,7 @@ export const WorkspaceManager = {
       s.workspaces[newId] = {
         id: newId,
         title: title || "New Workspace",
-        color: pickedColor,
+        icon: pickedIcon,
         backgroundWindowId: null,
         createdAt: Date.now()
       };
@@ -311,10 +317,22 @@ export const WorkspaceManager = {
     return true;
   },
 
-  async recolorWorkspace(workspaceId, color) {
+  async setWorkspaceIcon(workspaceId, icon) {
     const state = await Storage.read();
     if (!state.workspaces[workspaceId]) return false;
-    await Storage.mutate((s) => { s.workspaces[workspaceId].color = color; });
+    await Storage.mutate((s) => { s.workspaces[workspaceId].icon = icon; });
+    notifyPanel({ type: "workspaces-changed" });
+    return true;
+  },
+
+  /** Add a user-supplied emoji to the picker palette (deduped against the default set and existing custom ones). */
+  async addCustomEmoji(emoji) {
+    if (!emoji) return false;
+    const state = await Storage.read();
+    if (Storage.DEFAULT_EMOJIS.includes(emoji) || state.customEmojis.includes(emoji)) {
+      return true; // already available, nothing to do
+    }
+    await Storage.mutate((s) => { s.customEmojis.push(emoji); });
     notifyPanel({ type: "workspaces-changed" });
     return true;
   },
@@ -427,7 +445,7 @@ export const WorkspaceManager = {
       workspaces.push({
         id: ws.id,
         title: ws.title,
-        color: ws.color,
+        icon: ws.icon || Storage.FALLBACK_ICON, // workspaces created before icons existed
         active: id === state.activeWorkspaceId,
         empty: !alive,
         // tab.audible alone is misleading: Chrome sets it true whenever a
@@ -451,7 +469,13 @@ export const WorkspaceManager = {
       }
     }
 
-    return { activeWorkspaceId: state.activeWorkspaceId, mainWindowId: state.mainWindowId, workspaces, unmanagedWindowId };
+    return {
+      activeWorkspaceId: state.activeWorkspaceId,
+      mainWindowId: state.mainWindowId,
+      workspaces,
+      unmanagedWindowId,
+      emojiPalette: [...Storage.DEFAULT_EMOJIS, ...state.customEmojis]
+    };
   },
 
   /**
