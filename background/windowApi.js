@@ -11,6 +11,19 @@ async function safeCall(fn, fallback = null) {
   }
 }
 
+// Like safeCall, but for calls whose whole job is to ask "does this still
+// exist?" — Chrome's only way to answer "no" is to throw ("No window with
+// id: X"). That's an expected, anticipated result, not a failure, so it
+// shouldn't be logged at error severity; it would otherwise look like a
+// bug every time a workspace's window has simply been closed.
+async function safeProbe(fn, fallback = null) {
+  try {
+    return await fn();
+  } catch {
+    return fallback;
+  }
+}
+
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -18,13 +31,13 @@ function delay(ms) {
 export const WindowApi = {
   async windowExists(windowId) {
     if (windowId == null) return false;
-    const win = await safeCall(() => chrome.windows.get(windowId));
+    const win = await safeProbe(() => chrome.windows.get(windowId));
     return win != null;
   },
 
   async getWindow(windowId) {
     if (windowId == null) return null;
-    return safeCall(() => chrome.windows.get(windowId));
+    return safeProbe(() => chrome.windows.get(windowId));
   },
 
   /**
