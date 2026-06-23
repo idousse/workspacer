@@ -1,13 +1,15 @@
-// Popup controller — deliberately minimal: name, tab count, active check,
-// click-to-switch, rename, delete, move-current-tab-here, + New. No tab
-// lists or recolor UI here; recolor still exists in the background message
-// API if a future settings surface needs it, but the popup itself stays a
-// small dropdown like Vivaldi's, not a persistent panel.
+// Popup controller — deliberately minimal: emoji icon, name, tab count,
+// active check, click-to-switch, rename, delete, move-current-tab-here,
+// + New. No tab lists here; the popup itself stays a small dropdown like
+// Vivaldi's, not a persistent panel.
 
 const listEl = document.getElementById("workspaceList");
 const newBtn = document.getElementById("newWorkspaceBtn");
 const adoptBtn = document.getElementById("adoptWindowBtn");
 const workspaceTemplate = document.getElementById("workspaceTemplate");
+const iconPickerTemplate = document.getElementById("iconPickerTemplate");
+
+let emojiPalette = [];
 
 async function send(type, payload) {
   const response = await chrome.runtime.sendMessage({ type, payload });
@@ -22,6 +24,7 @@ async function render() {
   // background window yet, and so could be offered up for adoption.
   const currentWindow = await chrome.windows.getCurrent();
   const snapshot = await send("get-snapshot", { windowId: currentWindow.id });
+  emojiPalette = snapshot.emojiPalette;
 
   adoptBtn.style.display = snapshot.unmanagedWindowId != null ? "block" : "none";
   adoptBtn.dataset.windowId = snapshot.unmanagedWindowId ?? "";
@@ -32,7 +35,7 @@ async function render() {
     const node = workspaceTemplate.content.firstElementChild.cloneNode(true);
     node.classList.toggle("active", ws.active);
     node.classList.toggle("audible", ws.audible);
-    node.querySelector(".color-dot").style.background = ws.color;
+    node.querySelector(".ws-icon").textContent = ws.icon;
     node.querySelector(".ws-title").textContent = ws.title;
     node.querySelector(".ws-count").textContent = `${ws.tabs.length} tab${ws.tabs.length === 1 ? "" : "s"}`;
 
@@ -48,6 +51,11 @@ async function render() {
         return;
       }
       window.close();
+    });
+
+    node.querySelector(".ws-icon").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleIconPicker(node, ws);
     });
 
     node.querySelector(".move-btn").addEventListener("click", async (e) => {
@@ -85,6 +93,48 @@ async function render() {
 
     listEl.appendChild(node);
   }
+}
+
+/**
+ * Show/hide the emoji grid right below a workspace row. Only one picker is
+ * open at a time — opening a new one closes whichever was already open.
+ */
+function toggleIconPicker(node, ws) {
+  const existing = listEl.querySelector(".icon-picker");
+  const reopeningSameRow = existing && existing.previousElementSibling === node;
+  if (existing) existing.remove();
+  if (reopeningSameRow) return;
+
+  const picker = iconPickerTemplate.content.firstElementChild.cloneNode(true);
+  const grid = picker.querySelector(".icon-grid");
+
+  for (const emoji of emojiPalette) {
+    const btn = document.createElement("button");
+    btn.className = "icon-option";
+    btn.classList.toggle("selected", emoji === ws.icon);
+    btn.textContent = emoji;
+    btn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await send("set-workspace-icon", { workspaceId: ws.id, icon: emoji });
+      render();
+    });
+    grid.appendChild(btn);
+  }
+
+  const form = picker.querySelector(".add-emoji-form");
+  const input = picker.querySelector(".add-emoji-input");
+  form.addEventListener("click", (e) => e.stopPropagation());
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const emoji = input.value.trim();
+    if (!emoji) return;
+    await send("add-custom-emoji", { emoji });
+    await send("set-workspace-icon", { workspaceId: ws.id, icon: emoji });
+    render();
+  });
+
+  node.after(picker);
+  input.focus();
 }
 
 /** Swap a workspace row's title span for an inline <input>, save on Enter/blur. */
