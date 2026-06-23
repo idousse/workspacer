@@ -6,6 +6,7 @@
 
 const listEl = document.getElementById("workspaceList");
 const newBtn = document.getElementById("newWorkspaceBtn");
+const adoptBtn = document.getElementById("adoptWindowBtn");
 const workspaceTemplate = document.getElementById("workspaceTemplate");
 
 async function send(type, payload) {
@@ -15,7 +16,16 @@ async function send(type, payload) {
 }
 
 async function render() {
-  const snapshot = await send("get-snapshot");
+  // Tell the background which window this popup was opened from, so it can
+  // tell us back whether that window is "unmanaged" — i.e. one the user
+  // opened by hand (Cmd/Ctrl+N) that isn't main and isn't any workspace's
+  // background window yet, and so could be offered up for adoption.
+  const currentWindow = await chrome.windows.getCurrent();
+  const snapshot = await send("get-snapshot", { windowId: currentWindow.id });
+
+  adoptBtn.style.display = snapshot.unmanagedWindowId != null ? "block" : "none";
+  adoptBtn.dataset.windowId = snapshot.unmanagedWindowId ?? "";
+
   listEl.innerHTML = "";
 
   for (const ws of snapshot.workspaces) {
@@ -112,6 +122,19 @@ newBtn.addEventListener("click", async () => {
   const title = prompt("Workspace name", "New Workspace");
   if (!title || !title.trim()) return;
   await send("create-workspace", { title: title.trim() });
+  window.close();
+});
+
+adoptBtn.addEventListener("click", async () => {
+  const windowId = Number(adoptBtn.dataset.windowId);
+  if (!windowId) return;
+  const title = prompt("Workspace name for this window", "New Workspace");
+  if (!title || !title.trim()) return;
+  const result = await send("adopt-window", { windowId, title: title.trim() });
+  if (!result || !result.ok) {
+    alert("Could not adopt this window — check the background service worker console for details.");
+    return;
+  }
   window.close();
 });
 
