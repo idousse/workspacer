@@ -8,10 +8,16 @@
 
 const STORAGE_KEY = "vividWorkspacesState";
 
-const COLORS = [
-  "#1a73e8", "#1e8e3e", "#d93025", "#f9ab00",
-  "#9334e6", "#d01884", "#007b83", "#fa903e"
+// Curated default set, not an exhaustive emoji table — keeps the picker
+// small and scannable instead of dumping hundreds of options on the user.
+const DEFAULT_EMOJIS = [
+  "❤️", "✨", "😊", "🎁", "😂",
+  "🎉", "👍", "✅", "⭐", "👉",
+  "😉", "🥰", "👀", "🤔", "😢",
+  "🥳", "💵", "✈️", "📚", "🧠"
 ];
+
+const FALLBACK_ICON = "💼"; // used for workspaces created before icons existed
 
 function uuid() {
   return crypto.randomUUID();
@@ -22,18 +28,24 @@ function uuid() {
  *   mainWindowId: number | null,
  *   activeWorkspaceId: string | null,
  *   order: string[],
+ *   customEmojis: string[],   // user-added emojis, shown alongside DEFAULT_EMOJIS in the picker
  *   workspaces: {
- *     [id]: { id, title, color, backgroundWindowId: number | null, createdAt }
+ *     [id]: { id, title, icon: string, backgroundWindowId: number | null, createdAt }
  *   }
  * }
  */
 function emptyState() {
-  return { mainWindowId: null, activeWorkspaceId: null, order: [], workspaces: {} };
+  return { mainWindowId: null, activeWorkspaceId: null, order: [], customEmojis: [], workspaces: {} };
 }
 
 async function read() {
   const result = await chrome.storage.local.get(STORAGE_KEY);
-  return result[STORAGE_KEY] || emptyState();
+  const state = result[STORAGE_KEY] || emptyState();
+  // Backfill fields that didn't exist in older saved state (e.g.
+  // customEmojis predates the emoji-icon feature) so callers never have to
+  // null-check them.
+  if (!state.customEmojis) state.customEmojis = [];
+  return state;
 }
 
 async function write(state) {
@@ -68,7 +80,8 @@ async function mutate(mutator) {
 }
 
 export const Storage = {
-  COLORS,
+  DEFAULT_EMOJIS,
+  FALLBACK_ICON,
   uuid,
   emptyState,
   read,

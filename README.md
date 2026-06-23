@@ -40,7 +40,7 @@ recreated, so a paused YouTube video stays paused at the exact timestamp.
   extension to tag a window with a persistent identity. On every restart,
   the extension resets to a single "Main" workspace wrapping whatever tabs
   the active window currently has; other previously-created workspaces
-  survive as empty metadata (name/color) and get a fresh window the next
+  survive as empty metadata (name/icon) and get a fresh window the next
   time you switch to them or drag a tab onto them. Your actual tabs are
   never lost — only the workspace *grouping* of tabs that were in
   background windows is forgotten, since those windows themselves don't
