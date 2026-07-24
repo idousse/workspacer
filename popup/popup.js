@@ -6,6 +6,7 @@
 const listEl = document.getElementById("workspaceList");
 const newBtn = document.getElementById("newWorkspaceBtn");
 const adoptBtn = document.getElementById("adoptWindowBtn");
+const unmanagedBanner = document.getElementById("unmanagedBanner");
 const workspaceTemplate = document.getElementById("workspaceTemplate");
 const iconPickerTemplate = document.getElementById("iconPickerTemplate");
 
@@ -26,8 +27,9 @@ async function render() {
   const snapshot = await send("get-snapshot", { windowId: currentWindow.id });
   emojiPalette = snapshot.emojiPalette;
 
-  adoptBtn.style.display = snapshot.unmanagedWindowId != null ? "block" : "none";
-  adoptBtn.dataset.windowId = snapshot.unmanagedWindowId ?? "";
+  const unmanagedWindowId = snapshot.unmanagedWindowId ?? null;
+  unmanagedBanner.style.display = unmanagedWindowId != null ? "flex" : "none";
+  adoptBtn.dataset.windowId = unmanagedWindowId ?? "";
 
   listEl.innerHTML = "";
 
@@ -35,6 +37,7 @@ async function render() {
     const node = workspaceTemplate.content.firstElementChild.cloneNode(true);
     node.classList.toggle("active", ws.active);
     node.classList.toggle("audible", ws.audible);
+    node.classList.toggle("can-add-window", unmanagedWindowId != null);
     node.querySelector(".ws-icon").textContent = ws.icon;
     node.querySelector(".ws-title").textContent = ws.title;
     node.querySelector(".ws-count").textContent = `${ws.tabs.length} tab${ws.tabs.length === 1 ? "" : "s"}`;
@@ -72,6 +75,22 @@ async function render() {
         return;
       }
       render();
+    });
+
+    node.querySelector(".add-window-btn").addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (unmanagedWindowId == null) return;
+      const result = await send("add-window-to-workspace", {
+        windowId: unmanagedWindowId,
+        workspaceId: ws.id
+      });
+      if (!result || !result.ok) {
+        alert(`Could not add this window to "${ws.title}" — check the background service worker console for details.`);
+        return;
+      }
+      // This popup lives in the window we just consumed, so it's about to
+      // close on its own anyway — close explicitly for a clean feel.
+      window.close();
     });
 
     node.querySelector(".rename-btn").addEventListener("click", (e) => {
