@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Workspacer — promo screenshot 1280x800</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0d0b09; }
+  /* Exactly 1280x800 so a window capture is store-ready. */
+  .frame {
+    width: 1280px; height: 800px; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 30% 20%, #FB6A38 0%, #C2371C 38%, #6d1f11 78%, #3a1109 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 96px;
+  }
+  .pitch { max-width: 560px; color: #fff; }
+  .pitch img { width: 84px; height: 84px; border-radius: 20px; margin-bottom: 28px; }
+  .pitch h1 { font-size: 58px; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 22px; }
+  .pitch p { font-size: 22px; line-height: 1.5; color: #ffe9dc; }
+  .pitch .kbd { display: inline-block; margin-top: 30px; font-size: 15px; color: #ffd9c4; }
+  .kbd b { background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 3px 9px; font-weight: 600; }
+
+  /* Popup mock, matching the real popup styling. */
+  .popup {
+    width: 300px; background: #292a2d; border-radius: 14px; padding: 6px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.45); color: #e8eaed; font-size: 14px;
+  }
+  .row { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 9px; }
+  .row.active { background: #34373c; }
+  .ic { width: 24px; height: 24px; font-size: 17px; line-height: 24px; text-align: center; flex: 0 0 auto; }
+  .info { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .title { font-weight: 500; }
+  .count { font-size: 11px; color: #9aa0a6; }
+  .sound { font-size: 13px; }
+  .check { color: #8ab4f8; }
+  .newbtn { margin: 6px 8px 8px; padding: 10px; text-align: center; background: #3c3d40; border-radius: 20px; color: #e8eaed; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="pitch">
+      <img src="../icons/icon128.png" alt="Workspacer" />
+      <h1>Switch workspaces.<br/>Nothing reloads.</h1>
+      <p>Group your tabs into workspaces and flip between them instantly. Your videos stay paused, your forms stay filled, your pages never reload.</p>
+      <div class="kbd">Open with <b>Alt</b> + <b>Shift</b> + <b>W</b></div>
+    </div>
+
+    <div class="popup">
+      <div class="row"><span class="ic">🧠</span><span class="info"><span class="title">Deep work</span><span class="count">5 tabs</span></span></div>
+      <div class="row active"><span class="ic">📚</span><span class="info"><span class="title">Research</span><span class="count">8 tabs</span></span><span class="sound">🔊</span><span class="check">✓</span></div>
+      <div class="row"><span class="ic">✈️</span><span class="info"><span class="title">Trip planning</span><span class="count">3 tabs</span></span></div>
+      <div class="row"><span class="ic">🎉</span><span class="info"><span class="title">Side project</span><span class="count">6 tabs</span></span></div>
+      <div class="newbtn">+ New workspace</div>
+    </div>
+  </div>
+</body>
+</html>
