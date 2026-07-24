@@ -12,7 +12,7 @@ async function safeCall(fn, fallback = null) {
 }
 
 // Like safeCall, but for calls whose whole job is to ask "does this still
-// exist?" — Chrome's only way to answer "no" is to throw ("No window with
+// exist?". Chrome's only way to answer "no" is to throw ("No window with
 // id: X"). That's an expected, anticipated result, not a failure, so it
 // shouldn't be logged at error severity; it would otherwise look like a
 // bug every time a workspace's window has simply been closed.
@@ -42,11 +42,11 @@ export const WindowApi = {
 
   /**
    * Normal (non-popup/devtools) windows, excluding incognito ones.
-   * windowTypes:["normal"] alone isn't enough — Chrome marks incognito
+   * windowTypes:["normal"] alone isn't enough: Chrome marks incognito
    * windows as type "normal" too, just with incognito:true. If an
    * incognito window got picked as the managed "main" window, every
    * workspace switch would try to move tabs across the incognito/regular
-   * boundary, which Chrome flatly refuses — those moves would silently
+   * boundary, which Chrome flatly refuses, and those moves would silently
    * fail via safeCall, leaving things in a broken half-state.
    */
   async getAllNormalWindows() {
@@ -63,7 +63,7 @@ export const WindowApi = {
    * it. Done as two separate calls, with a short delay between them, on
    * purpose: passing state:"minimized" directly into windows.create()
    * alongside tabId is unreliable across Chrome/Brave versions (silently
-   * ignored, or applied to the wrong window, on some platforms) — there's
+   * ignored, or applied to the wrong window, on some platforms). There's
    * a known Chromium timing issue where minimizing a window immediately
    * after creation can race the window's own initialization. The delay
    * gives the new window time to fully materialize before we touch its

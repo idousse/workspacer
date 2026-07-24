@@ -2,8 +2,8 @@
 // handles request/response messaging from the popup.
 //
 // No chrome.action.onClicked listener here: manifest.json sets a
-// default_popup, and Chrome never fires onClicked when a popup is defined —
-// it just opens the popup instead. That's the click handler.
+// default_popup, and Chrome never fires onClicked when a popup is defined.
+// It just opens the popup instead. That's the click handler.
 
 import { WorkspaceManager } from "./workspaceManager.js";
 import { Storage } from "./storage.js";

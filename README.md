@@ -4,7 +4,7 @@
 
 # Workspacer
 
-**Vivaldi-style browser workspaces for Chrome & Brave — switch instantly, with nothing ever reloading.**
+**Vivaldi-style browser workspaces for Chrome & Brave. Switch instantly, with nothing ever reloading.**
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![Vanilla JS](https://img.shields.io/badge/Vanilla-JS-f7df1e)](#)
@@ -17,9 +17,9 @@
 
 ## Overview
 
-Workspacer organizes your open tabs into named **workspaces** and lets you flip between them with a click or a keyboard shortcut. Unlike tab-group–based approaches, switching workspaces **never reloads a tab** — a paused video stays paused at the exact frame, a half-filled form keeps its input, scroll position is preserved. Your other workspaces stay fully alive in the background, not frozen or discarded.
+Workspacer organizes your open tabs into named **workspaces** and lets you flip between them with a click or a keyboard shortcut. Unlike tab-group-based approaches, switching workspaces **never reloads a tab**: a paused video stays paused at the exact frame, a half-filled form keeps its input, and scroll position is preserved. Your other workspaces stay fully alive in the background, not frozen or discarded.
 
-It's a single-window mental model backed by a deliberately unusual implementation (real browser windows), chosen specifically to guarantee zero reloads. That tradeoff — and how it's handled — is the interesting part; see [How it works](#how-it-works).
+It's a single-window mental model backed by a deliberately unusual implementation (real browser windows), chosen specifically to guarantee zero reloads. That tradeoff, and how it's handled, is the interesting part; see [How it works](#how-it-works).
 
 ## Features
 
@@ -29,7 +29,7 @@ It's a single-window mental model backed by a deliberately unusual implementatio
 - **Adopt an unmanaged window** (one you opened by hand) as a new workspace, or **merge it into an existing one**.
 - **Move the current tab** to another workspace from the popup.
 - **Rename**, **re-icon**, and **delete** workspaces inline.
-- **Live audio indicator** — see at a glance which workspace is playing sound (and only when it's actually audible, not merely muted-but-playing).
+- **Live audio indicator.** See at a glance which workspace is playing sound (and only when it's actually audible, not merely muted-but-playing).
 - **Keyboard shortcuts** for toggling the popup and cycling workspaces.
 - **Pinned tabs stay put** and remain visible across every workspace, matching native browser behavior.
 - **Zero telemetry.** All state lives in `chrome.storage.local`; nothing leaves your machine.
@@ -41,7 +41,7 @@ Until it's on the Chrome Web Store, load it unpacked:
 1. Open `chrome://extensions` (or `brave://extensions`).
 2. Enable **Developer mode** (top-right).
 3. Click **Load unpacked** and select this project folder.
-4. Click the Workspacer toolbar icon — or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> — to open the popup.
+4. Click the Workspacer toolbar icon (or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>) to open the popup.
 
 ## Keyboard shortcuts
 
@@ -55,12 +55,12 @@ Shortcuts are user-remappable at `chrome://extensions/shortcuts`.
 
 ## How it works
 
-Browser extensions cannot hide a tab from its own window's tab strip. The only primitive that reliably keeps a tab **fully loaded but out of sight** — no reload, no discard — is to place it in a different window. Workspacer builds on that:
+Browser extensions cannot hide a tab from its own window's tab strip. The only primitive that reliably keeps a tab **fully loaded but out of sight** (no reload, no discard) is to place it in a different window. Workspacer builds on that:
 
 - **1 workspace = 1 real browser window.**
 - Exactly one window is ever visible: the **main window**. Its tabs *are* the active workspace.
 - Every other workspace lives in its own **minimized background window**, fully loaded in memory.
-- **Switching** moves tabs between windows with `chrome.tabs.move()` — which *relocates* a tab object rather than destroying and recreating it. That single API guarantee is what preserves playback, scroll, and form state.
+- **Switching** moves tabs between windows with `chrome.tabs.move()`, which *relocates* a tab object rather than destroying and recreating it. That single API guarantee is what preserves playback, scroll, and form state.
 
 ```mermaid
 flowchart LR
@@ -75,7 +75,7 @@ flowchart LR
     A -. "tabs move in,<br/>current tabs move out" .-> M
 ```
 
-The order of operations during a switch matters: the target workspace's tabs are moved **into** the main window *before* the outgoing tabs are moved out. A window is never allowed to reach zero tabs — browsers respond to an empty window by hiding or closing it — so the incoming tabs act as a buffer that keeps the window continuously populated.
+The order of operations during a switch matters: the target workspace's tabs are moved **into** the main window *before* the outgoing tabs are moved out. A window is never allowed to reach zero tabs (browsers respond to an empty window by hiding or closing it), so the incoming tabs act as a buffer that keeps the window continuously populated.
 
 ### Persistence
 
@@ -85,7 +85,7 @@ Workspace metadata (name, icon, ordering) is stored in `chrome.storage.local` un
 
 ```
 workspacer/
-├── manifest.json              # MV3 manifest — minimal permissions
+├── manifest.json              # MV3 manifest, minimal permissions
 ├── background/
 │   ├── index.js               # Service worker: event wiring + message router
 │   ├── workspaceManager.js    # Core logic: create/switch/merge/delete, restore
@@ -104,8 +104,8 @@ One concern per file; the service worker stays thin and delegates all real logic
 
 A few decisions worth calling out, since the naive version of each caused a real bug:
 
-- **Never let a window hit zero tabs.** Both *switching* and *merging a tab into another workspace* insert or reorder tabs so the visible window always has at least one — otherwise the browser silently minimizes or closes it out from under the user.
-- **Serialized storage writes.** `storage.js` funnels every read-modify-write through a promise queue. Without it, two near-simultaneous actions (a fast double-click, or a `windows.onRemoved` event firing mid-switch) could interleave and lose each other's updates — a classic lost-update race.
+- **Never let a window hit zero tabs.** Both *switching* and *merging a tab into another workspace* insert or reorder tabs so the visible window always has at least one; otherwise the browser silently minimizes or closes it out from under the user.
+- **Serialized storage writes.** `storage.js` funnels every read-modify-write through a promise queue. Without it, two near-simultaneous actions (a fast double-click, or a `windows.onRemoved` event firing mid-switch) could interleave and lose each other's updates: a classic lost-update race.
 - **Incognito windows are excluded.** `windowTypes: ["normal"]` alone still includes incognito windows; they're filtered out explicitly, because moving tabs across the incognito boundary is forbidden and would fail silently.
 - **Honest audio detection.** `tab.audible` is true even for muted-but-playing tabs; the indicator additionally checks `mutedInfo.muted` so it only lights up for sound you can actually hear.
 - **Graceful degradation.** Every `chrome.*` call is wrapped so a single failure (e.g. a window the user closed by hand) can't throw out of an event listener and take down the service worker. Existence checks that are *expected* to fail are logged quietly, real failures loudly.
@@ -116,7 +116,7 @@ These are inherent to what the extension APIs allow, and are documented rather t
 
 - **State does not fully survive a browser restart.** Window identity isn't persistent across restarts, so after a restart the extension consolidates into a single active workspace; other workspaces persist as metadata (name/icon) and re-form their windows as you use them. No tabs are lost.
 - **Background windows are still real windows.** They appear in the OS window switcher (⌘/Alt-Tab, Mission Control, taskbar). There is no API to hide a window from the OS.
-- **Memory, not magic.** Keeping every workspace loaded is the whole point — but it does mean background workspaces continue to use RAM. That is the explicit tradeoff for "never reloads."
+- **Memory, not magic.** Keeping every workspace loaded is the whole point, but it does mean background workspaces continue to use RAM. That is the explicit tradeoff for "never reloads."
 - **One managed window set.** Workspacer manages one visible window at a time; extra windows you open by hand are surfaced for adoption rather than silently absorbed.
 
 ## Privacy
