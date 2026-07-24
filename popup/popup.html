@@ -6,9 +6,15 @@
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
+  <div id="errorBanner" class="error-banner" role="alert" style="display: none;"></div>
+
   <div id="unmanagedBanner" class="unmanaged-banner" style="display: none;">
     <span class="unmanaged-hint">This window isn't in a workspace yet.</span>
     <button id="adoptWindowBtn" class="adopt-btn">Add as new workspace</button>
+    <form id="adoptForm" class="inline-form" style="display: none;">
+      <input id="adoptInput" class="inline-input" type="text" placeholder="Workspace name" maxlength="60" />
+      <button type="submit">Create</button>
+    </form>
     <span class="unmanaged-or">or add it to an existing one below ↓</span>
   </div>
 
