@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Vivid Workspaces",
+  "name": "Workspacer",
   "version": "1.0.0",
-  "description": "Vivaldi-style workspaces using real Chrome windows — tabs never reload when you switch.",
+  "description": "Workspaces for Brave & Chrome — group your tabs and switch instantly, with nothing ever reloading.",
   "permissions": ["tabs", "windows", "storage", "commands"],
   "background": {
     "service_worker": "background/index.js",
     "type": "module"
   },
   "action": {
-    "default_title": "Vivid Workspaces",
+    "default_title": "Workspacer",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
