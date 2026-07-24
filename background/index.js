@@ -8,8 +8,15 @@
 import { WorkspaceManager } from "./workspaceManager.js";
 import { Storage } from "./storage.js";
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
   WorkspaceManager.bootstrap();
+  // On a genuinely fresh install (not an update or a browser refresh), open
+  // the welcome page once. It explains the two behaviors that otherwise
+  // look like bugs: extra windows in the OS switcher, and workspaces
+  // regrouping after a browser restart.
+  if (details.reason === "install") {
+    chrome.tabs.create({ url: chrome.runtime.getURL("welcome/welcome.html") });
+  }
 });
 
 chrome.runtime.onStartup.addListener(() => {

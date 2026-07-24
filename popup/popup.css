@@ -168,6 +168,71 @@ body {
 }
 .adopt-btn:hover { background: #a6c8ff; }
 
+/* Inline name entry (used for "add as new workspace"), replacing prompt(). */
+.inline-form {
+  display: flex;
+  gap: 6px;
+}
+.inline-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #1f2023;
+  color: #e8eaed;
+  border: 1px solid #5f6368;
+  border-radius: 4px;
+  padding: 5px 6px;
+  font-size: 13px;
+  font-family: inherit;
+}
+.inline-form button {
+  border: none;
+  border-radius: 4px;
+  background: #8ab4f8;
+  color: #202124;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.inline-form button:hover { background: #a6c8ff; }
+
+/* Error banner, replacing alert(). Auto-dismisses; also click to dismiss. */
+.error-banner {
+  margin: 8px 8px 0 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #4a2a2a;
+  color: #f6c9c6;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Inline delete confirmation, replacing confirm(). */
+.workspace-row.confirming {
+  cursor: default;
+  gap: 8px;
+}
+.confirm-msg {
+  flex: 1 1 auto;
+  font-size: 12px;
+  color: #f6c9c6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.confirm-cancel, .confirm-delete {
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.confirm-cancel { background: #3c3d40; color: #e8eaed; }
+.confirm-cancel:hover { background: #46474a; }
+.confirm-delete { background: #d93838; color: #fff; }
+.confirm-delete:hover { background: #e85454; }
+
 .icon-picker {
   padding: 8px 10px 10px 10px;
   background: #232427;
