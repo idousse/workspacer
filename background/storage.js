@@ -1,4 +1,4 @@
-// Persistence layer. Window IDs are NOT stable across browser restarts —
+// Persistence layer. Window IDs are NOT stable across browser restarts.
 // Chrome's session restore recreates windows but assigns them brand new
 // IDs, and there is no way for an extension to tag a window with a
 // persistent identity that survives a restart. So everything keyed by
@@ -12,7 +12,7 @@ const STORAGE_KEY = "workspacerState";
 // rename; the first write() moves everything onto the new key.
 const LEGACY_STORAGE_KEY = "vividWorkspacesState";
 
-// Curated default set, not an exhaustive emoji table — keeps the picker
+// Curated default set, not an exhaustive emoji table. Keeps the picker
 // small and scannable instead of dumping hundreds of options on the user.
 const DEFAULT_EMOJIS = [
   "❤️", "✨", "😊", "🎁", "😂",
@@ -62,7 +62,7 @@ async function write(state) {
 // mutate() does read -> modify -> write. If two callers run this
 // concurrently (e.g. a rapid double-click, or a window-closed event firing
 // mid-switch), the second one can read state from before the first one's
-// write landed, then overwrite it — a classic lost-update race that
+// write landed, then overwrite it: a classic lost-update race that
 // silently corrupts the workspace list. queueMutation forces every
 // mutate() call to wait for the previous one to fully finish before it
 // starts its own read, so they're never interleaved.

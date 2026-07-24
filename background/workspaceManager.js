@@ -1,14 +1,14 @@
 // Core workspace logic. A workspace is 1 real Chrome window. Exactly one
-// window — mainWindowId — is ever visible/focused; that window's tabs ARE
+// window (mainWindowId) is ever visible/focused; that window's tabs ARE
 // the active workspace's tabs. Every other workspace's tabs live in their
 // own minimized window. Switching workspaces means physically moving tabs
 // between these windows with chrome.tabs.move(), which never reloads a
-// tab — it keeps the same tab object, just relocates it. That's what makes
+// tab. It keeps the same tab object, just relocates it. That's what makes
 // a paused YouTube video stay paused at the same timestamp across a switch.
 //
 // Pinned tabs are excluded from all of this: they never move, they just
 // stay in whichever window they already are (almost always main), visible
-// regardless of active workspace — same behavior as Chrome itself gives
+// regardless of active workspace, the same behavior Chrome itself gives
 // pinned tabs.
 
 import { Storage } from "./storage.js";
@@ -34,12 +34,12 @@ export const WorkspaceManager = {
   /**
    * First-run / post-restart bootstrap. Window IDs from the previous
    * session are dead, so we cannot trust any backgroundWindowId or
-   * mainWindowId in storage — Chrome's session restore brings windows back
+   * mainWindowId in storage. Chrome's session restore brings windows back
    * but they get new IDs and the extension has no way to tag a window with
    * a persistent identity. We deliberately reset to a single "Main"
    * workspace wrapping whatever the active window's current tabs are.
    * Other workspaces survive in storage as metadata (title/color) but with
-   * backgroundWindowId cleared — they show up as "empty" in the panel and
+   * backgroundWindowId cleared, so they show up as "empty" in the panel and
    * get a fresh window the next time the user assigns tabs to them or
    * switches to them.
    */
@@ -48,7 +48,7 @@ export const WorkspaceManager = {
     const focused = windows.find((w) => w.focused) || windows[0];
     if (!focused) {
       // Either no windows at all, or the only open windows are incognito
-      // (deliberately excluded — see getAllNormalWindows). Nothing to
+      // (deliberately excluded, see getAllNormalWindows). Nothing to
       // manage until a regular window exists; bootstrap() runs again on
       // the next onInstalled/onStartup.
       console.warn("[Workspacer] bootstrap: no eligible (non-incognito) window found, skipping");
@@ -83,7 +83,7 @@ export const WorkspaceManager = {
       }
     });
 
-    // Protect every tab currently in main from being discarded — they
+    // Protect every tab currently in main from being discarded, since they
     // represent the (only) active workspace right now.
     const tabs = await WindowApi.tabsInWindow(focused.id);
     for (const tab of tabs) {
@@ -100,7 +100,7 @@ export const WorkspaceManager = {
   /**
    * Create a workspace. If fromCurrentTabs is true, the given tabIds
    * (assumed to currently be in the main window) are physically moved out
-   * into the new workspace's background window — they leave the visible
+   * into the new workspace's background window, so they leave the visible
    * tab strip immediately. Otherwise the workspace starts empty and gets
    * its window lazily, the first time it's switched to or a tab is
    * dropped on it.
@@ -140,7 +140,7 @@ export const WorkspaceManager = {
    * Adopt a window the user already has open (one they made with Cmd/Ctrl+N,
    * not something this extension created) as a brand-new workspace. Unlike
    * createWorkspace, there's no tab-moving for the new workspace's own
-   * content — the window itself simply BECOMES the new main window, so its
+   * content. The window itself simply BECOMES the new main window, so its
    * tabs never move and never reload. The previously-active workspace's
    * tabs get evacuated out of the old main window into their own
    * background window first, exactly like a normal switchWorkspace.
@@ -171,7 +171,7 @@ export const WorkspaceManager = {
     let outgoingWindowId = null;
 
     // Evacuate the current main window's tabs (if any) before repointing
-    // mainWindowId — same reasoning as switchWorkspace: never let a window
+    // mainWindowId, same reasoning as switchWorkspace: never let a window
     // hit zero tabs, and never lose the outgoing workspace's content.
     if (outgoingId && await WindowApi.windowExists(state.mainWindowId)) {
       const oldTabs = await WindowApi.tabsInWindow(state.mainWindowId, { pinned: false });
@@ -230,10 +230,10 @@ export const WorkspaceManager = {
    *   - target is inactive but already has a background window: move the
    *     tabs into that background window; the source window closes itself.
    *   - target is inactive and empty (no background window yet): don't move
-   *     any tabs at all — just adopt the whole source window as that
+   *     any tabs at all, just adopt the whole source window as that
    *     workspace's background window and minimize it.
    * Unlike the rest of the extension, this moves ALL tabs including pinned
-   * ones, because "add this window" means the whole window's contents —
+   * ones, because "add this window" means the whole window's contents,
    * and leaving pinned tabs behind would keep the source window open.
    */
   async addWindowToWorkspace(windowId, targetWorkspaceId) {
@@ -292,11 +292,11 @@ export const WorkspaceManager = {
   /**
    * Switch the active workspace. Order matters here: we bring the target
    * workspace's tabs (or a fresh blank tab, if it's empty) INTO main
-   * first, while the outgoing tabs are still sitting there as a buffer —
-   * only once main has the new content do we evacuate the old tabs out.
+   * first, while the outgoing tabs are still sitting there as a buffer,
+   * and only once main has the new content do we evacuate the old tabs out.
    * Doing it in the opposite order (evacuate, then refill) can transiently
-   * drop the main window to zero tabs, which Chrome/Brave does not allow —
-   * a window can never have zero tabs, so the browser reacts by minimizing
+   * drop the main window to zero tabs, which Chrome/Brave does not allow.
+   * A window can never have zero tabs, so the browser reacts by minimizing
    * or otherwise hiding the window out from under us. That was the bug:
    * switching to an empty workspace made the entire window disappear.
    */
@@ -329,7 +329,7 @@ export const WorkspaceManager = {
       await WindowApi.moveTabs(targetTabIds, state.mainWindowId);
       await WindowApi.removeWindow(target.backgroundWindowId);
     } else {
-      // Empty workspace — give it one fresh tab so main isn't left blank.
+      // Empty workspace: give it one fresh tab so main isn't left blank.
       const newTab = await WindowApi.createTab(state.mainWindowId);
       if (!newTab) {
         console.error("[Workspacer] switchWorkspace: failed to create blank tab for empty workspace, aborting switch");
@@ -340,7 +340,7 @@ export const WorkspaceManager = {
 
     // 2. Now evacuate the outgoing tabs out of main into their own window.
     // If this fails, we leave the target's tabs merged into main alongside
-    // the outgoing ones rather than risk hiding the window — a visible
+    // the outgoing ones rather than risk hiding the window. A visible
     // window with extra tabs is a far better failure mode than a hidden one.
     let outgoingWindowId = null;
     if (outgoingId && oldTabIds.length > 0) {
@@ -353,7 +353,7 @@ export const WorkspaceManager = {
       outgoingWindowId = win.id;
       await WindowApi.moveTabs(rest, win.id);
       for (const tabId of oldTabIds) {
-        // No longer the visible workspace — let Chrome reclaim memory
+        // No longer the visible workspace, so let Chrome reclaim memory
         // from it under pressure if needed.
         await WindowApi.setAutoDiscardable(tabId, true);
       }
@@ -406,7 +406,7 @@ export const WorkspaceManager = {
   },
 
   /**
-   * Delete a workspace. The active workspace cannot be deleted directly —
+   * Delete a workspace. The active workspace cannot be deleted directly:
    * its tabs are what's currently visible in main, and deleting "the thing
    * you're looking at" has no sane default, so the caller must switch away
    * first. Inactive workspaces: closeTabs=true closes the background
@@ -494,11 +494,11 @@ export const WorkspaceManager = {
 
   /**
    * Snapshot for the panel: every workspace with its tab list (title,
-   * favicon, url) pulled live from its window — works whether that window
+   * favicon, url) pulled live from its window, working whether that window
    * is main (active) or minimized (inactive), since chrome.tabs.query
    * doesn't care about window visibility. requestingWindowId (the window
    * the popup was opened from) lets the panel offer "adopt this window as
-   * a workspace" when that window isn't part of the system at all — not
+   * a workspace" when that window isn't part of the system at all: not
    * main, not any workspace's background window.
    */
   async getSnapshot(requestingWindowId) {
@@ -518,7 +518,7 @@ export const WorkspaceManager = {
         empty: !alive,
         // tab.audible alone is misleading: Chrome sets it true whenever a
         // tab is producing sound at the OS/media level, even if that tab
-        // is actually muted (tab.mutedInfo.muted) — e.g. autoplaying ads
+        // is actually muted (tab.mutedInfo.muted), e.g. autoplaying ads
         // Brave's shields silence, or a background tab muted by the site
         // itself. Without the mutedInfo check, the icon lights up for
         // sound the user can't actually hear. Require both: producing
@@ -578,7 +578,7 @@ export const WorkspaceManager = {
     }
   },
 
-  /** A background window the user closed by hand — its tabs are gone with it. */
+  /** A background window the user closed by hand; its tabs are gone with it. */
   async handleBackgroundWindowClosed(windowId) {
     const state = await Storage.read();
     const ws = Object.values(state.workspaces).find((w) => w.backgroundWindowId === windowId);
