@@ -41,13 +41,13 @@ Until it's on the Chrome Web Store, load it unpacked:
 1. Open `chrome://extensions` (or `brave://extensions`).
 2. Enable **Developer mode** (top-right).
 3. Click **Load unpacked** and select this project folder.
-4. Click the Workspacer toolbar icon (or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>) to open the popup.
+4. Click the Workspacer toolbar icon (or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>) to open the popup.
 
 ## Keyboard shortcuts
 
 | Action | Default shortcut |
 | --- | --- |
-| Open the Workspacer popup | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> |
+| Open the Workspacer popup | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> |
 | Switch to next workspace | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>↓</kbd> |
 | Switch to previous workspace | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> |
 
