@@ -222,6 +222,74 @@ export const WorkspaceManager = {
   },
 
   /**
+   * Merge an unmanaged window (one the user opened by hand) INTO an
+   * existing workspace, rather than making it its own new workspace.
+   * Three cases, all reload-free:
+   *   - target is the active workspace: move the window's tabs into the
+   *     visible main window; the now-empty source window closes itself.
+   *   - target is inactive but already has a background window: move the
+   *     tabs into that background window; the source window closes itself.
+   *   - target is inactive and empty (no background window yet): don't move
+   *     any tabs at all — just adopt the whole source window as that
+   *     workspace's background window and minimize it.
+   * Unlike the rest of the extension, this moves ALL tabs including pinned
+   * ones, because "add this window" means the whole window's contents —
+   * and leaving pinned tabs behind would keep the source window open.
+   */
+  async addWindowToWorkspace(windowId, targetWorkspaceId) {
+    const win = await WindowApi.getWindow(windowId);
+    if (!win) {
+      console.warn("[VividWorkspaces] addWindowToWorkspace: window not found", windowId);
+      return false;
+    }
+    if (win.incognito) {
+      console.warn("[VividWorkspaces] addWindowToWorkspace: refusing an incognito window");
+      return false;
+    }
+
+    const state = await Storage.read();
+    const target = state.workspaces[targetWorkspaceId];
+    if (!target) {
+      console.warn("[VividWorkspaces] addWindowToWorkspace: unknown workspace", targetWorkspaceId);
+      return false;
+    }
+    if (windowId === state.mainWindowId) {
+      console.warn("[VividWorkspaces] addWindowToWorkspace: window is already the active workspace's window");
+      return false;
+    }
+    if (Object.values(state.workspaces).some((w) => w.backgroundWindowId === windowId)) {
+      console.warn("[VividWorkspaces] addWindowToWorkspace: window already belongs to a workspace");
+      return false;
+    }
+
+    if (targetWorkspaceId === state.activeWorkspaceId) {
+      if (!(await WindowApi.windowExists(state.mainWindowId))) {
+        console.error("[VividWorkspaces] addWindowToWorkspace: active workspace's main window missing, aborting");
+        return false;
+      }
+      const tabs = await WindowApi.tabsInWindow(windowId);
+      const tabIds = tabs.map((t) => t.id);
+      await WindowApi.moveTabs(tabIds, state.mainWindowId);
+      for (const id of tabIds) await WindowApi.setAutoDiscardable(id, false);
+      await WindowApi.focusWindow(state.mainWindowId);
+    } else if (target.backgroundWindowId && await WindowApi.windowExists(target.backgroundWindowId)) {
+      const tabs = await WindowApi.tabsInWindow(windowId);
+      const tabIds = tabs.map((t) => t.id);
+      await WindowApi.moveTabs(tabIds, target.backgroundWindowId);
+      for (const id of tabIds) await WindowApi.setAutoDiscardable(id, true);
+    } else {
+      // Adopt the whole window as this empty workspace's background window.
+      const tabs = await WindowApi.tabsInWindow(windowId);
+      for (const tab of tabs) await WindowApi.setAutoDiscardable(tab.id, true);
+      await WindowApi.minimizeWindow(windowId);
+      await Storage.mutate((s) => { s.workspaces[targetWorkspaceId].backgroundWindowId = windowId; });
+    }
+
+    notifyPanel({ type: "workspaces-changed" });
+    return true;
+  },
+
+  /**
    * Switch the active workspace. Order matters here: we bring the target
    * workspace's tabs (or a fresh blank tab, if it's empty) INTO main
    * first, while the outgoing tabs are still sitting there as a buffer —
