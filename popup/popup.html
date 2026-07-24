@@ -6,7 +6,11 @@
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <button id="adoptWindowBtn" class="adopt-btn" style="display: none;">Add this window as a workspace</button>
+  <div id="unmanagedBanner" class="unmanaged-banner" style="display: none;">
+    <span class="unmanaged-hint">This window isn't in a workspace yet.</span>
+    <button id="adoptWindowBtn" class="adopt-btn">Add as new workspace</button>
+    <span class="unmanaged-or">or add it to an existing one below ↓</span>
+  </div>
 
   <ul id="workspaceList" class="workspace-list"></ul>
 
@@ -21,6 +25,7 @@
       </span>
       <span class="sound-icon" title="Playing sound">🔊</span>
       <span class="check">✓</span>
+      <button class="add-window-btn" title="Add this window to this workspace">⊞</button>
       <button class="move-btn" title="Move current tab here">↪</button>
       <button class="rename-btn" title="Rename workspace">✎</button>
       <button class="delete-btn" title="Delete workspace">✕</button>

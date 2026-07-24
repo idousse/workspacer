@@ -53,6 +53,8 @@ async function handleMessage(message) {
       return { id: await WorkspaceManager.createWorkspace(payload) };
     case "adopt-window":
       return { ok: await WorkspaceManager.adoptWindowAsWorkspace(payload.windowId, payload.title) };
+    case "add-window-to-workspace":
+      return { ok: await WorkspaceManager.addWindowToWorkspace(payload.windowId, payload.workspaceId) };
     case "switch-workspace":
       return { ok: await WorkspaceManager.switchWorkspace(payload.workspaceId) };
     case "rename-workspace":
