@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Workspacer",
   "version": "1.0.0",
-  "description": "Workspaces for Brave & Chrome — group your tabs and switch instantly, with nothing ever reloading.",
+  "description": "Workspaces for Brave & Chrome. Group your tabs and switch instantly, with nothing ever reloading.",
   "permissions": ["tabs", "windows", "storage", "commands"],
   "background": {
     "service_worker": "background/index.js",
