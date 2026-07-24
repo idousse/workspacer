@@ -1,9 +1,10 @@
-# Vivid Workspaces
+# Workspacer
 
-True Vivaldi-style workspaces for Chrome/Brave, using real Chrome windows
-instead of tab groups. Switching workspaces moves tabs between windows with
-`chrome.tabs.move()` — the tab object is relocated, never destroyed and
-recreated, so a paused YouTube video stays paused at the exact timestamp.
+Vivaldi-style browser workspaces for Chrome/Brave, using real browser
+windows instead of tab groups. Switching workspaces moves tabs between
+windows with `chrome.tabs.move()` — the tab object is relocated, never
+destroyed and recreated, so a paused YouTube video stays paused at the exact
+timestamp.
 
 ## How it works
 

@@ -6,7 +6,7 @@ async function safeCall(fn, fallback = null) {
   try {
     return await fn();
   } catch (err) {
-    console.error("[VividWorkspaces]", err.message);
+    console.error("[Workspacer]", err.message);
     return fallback;
   }
 }

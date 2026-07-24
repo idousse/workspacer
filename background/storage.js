@@ -6,7 +6,11 @@
 // volatile, session-scoped cache. workspaceId (a uuid) is the only stable
 // identity. See background/index.js onStartup for how this gets reset.
 
-const STORAGE_KEY = "vividWorkspacesState";
+const STORAGE_KEY = "workspacerState";
+// Prior storage key, from before the extension was renamed to Workspacer.
+// read() falls back to it so an existing install's workspaces survive the
+// rename; the first write() moves everything onto the new key.
+const LEGACY_STORAGE_KEY = "vividWorkspacesState";
 
 // Curated default set, not an exhaustive emoji table — keeps the picker
 // small and scannable instead of dumping hundreds of options on the user.
@@ -39,8 +43,11 @@ function emptyState() {
 }
 
 async function read() {
-  const result = await chrome.storage.local.get(STORAGE_KEY);
-  const state = result[STORAGE_KEY] || emptyState();
+  const result = await chrome.storage.local.get([STORAGE_KEY, LEGACY_STORAGE_KEY]);
+  // Prefer the current key; fall back to the pre-rename key so existing
+  // installs keep their workspaces. write() always persists to STORAGE_KEY,
+  // so this legacy fallback naturally stops mattering after the first save.
+  const state = result[STORAGE_KEY] || result[LEGACY_STORAGE_KEY] || emptyState();
   // Backfill fields that didn't exist in older saved state (e.g.
   // customEmojis predates the emoji-icon feature) so callers never have to
   // null-check them.

@@ -51,7 +51,7 @@ export const WorkspaceManager = {
       // (deliberately excluded — see getAllNormalWindows). Nothing to
       // manage until a regular window exists; bootstrap() runs again on
       // the next onInstalled/onStartup.
-      console.warn("[VividWorkspaces] bootstrap: no eligible (non-incognito) window found, skipping");
+      console.warn("[Workspacer] bootstrap: no eligible (non-incognito) window found, skipping");
       return;
     }
 
@@ -148,22 +148,22 @@ export const WorkspaceManager = {
   async adoptWindowAsWorkspace(windowId, title) {
     const win = await WindowApi.getWindow(windowId);
     if (!win) {
-      console.warn("[VividWorkspaces] adoptWindowAsWorkspace: window not found", windowId);
+      console.warn("[Workspacer] adoptWindowAsWorkspace: window not found", windowId);
       return false;
     }
     if (win.incognito) {
-      console.warn("[VividWorkspaces] adoptWindowAsWorkspace: refusing to adopt an incognito window");
+      console.warn("[Workspacer] adoptWindowAsWorkspace: refusing to adopt an incognito window");
       return false;
     }
 
     const state = await Storage.read();
     if (windowId === state.mainWindowId) {
-      console.warn("[VividWorkspaces] adoptWindowAsWorkspace: window is already the active workspace");
+      console.warn("[Workspacer] adoptWindowAsWorkspace: window is already the active workspace");
       return false;
     }
     const alreadyTracked = Object.values(state.workspaces).some((w) => w.backgroundWindowId === windowId);
     if (alreadyTracked) {
-      console.warn("[VividWorkspaces] adoptWindowAsWorkspace: window already belongs to a workspace");
+      console.warn("[Workspacer] adoptWindowAsWorkspace: window already belongs to a workspace");
       return false;
     }
 
@@ -180,7 +180,7 @@ export const WorkspaceManager = {
         const [first, ...rest] = oldTabIds;
         const evacWin = await WindowApi.createWindowFromTab(first);
         if (!evacWin) {
-          console.error("[VividWorkspaces] adoptWindowAsWorkspace: failed to evacuate current workspace's tabs, aborting adopt");
+          console.error("[Workspacer] adoptWindowAsWorkspace: failed to evacuate current workspace's tabs, aborting adopt");
           return false;
         }
         outgoingWindowId = evacWin.id;
@@ -239,32 +239,32 @@ export const WorkspaceManager = {
   async addWindowToWorkspace(windowId, targetWorkspaceId) {
     const win = await WindowApi.getWindow(windowId);
     if (!win) {
-      console.warn("[VividWorkspaces] addWindowToWorkspace: window not found", windowId);
+      console.warn("[Workspacer] addWindowToWorkspace: window not found", windowId);
       return false;
     }
     if (win.incognito) {
-      console.warn("[VividWorkspaces] addWindowToWorkspace: refusing an incognito window");
+      console.warn("[Workspacer] addWindowToWorkspace: refusing an incognito window");
       return false;
     }
 
     const state = await Storage.read();
     const target = state.workspaces[targetWorkspaceId];
     if (!target) {
-      console.warn("[VividWorkspaces] addWindowToWorkspace: unknown workspace", targetWorkspaceId);
+      console.warn("[Workspacer] addWindowToWorkspace: unknown workspace", targetWorkspaceId);
       return false;
     }
     if (windowId === state.mainWindowId) {
-      console.warn("[VividWorkspaces] addWindowToWorkspace: window is already the active workspace's window");
+      console.warn("[Workspacer] addWindowToWorkspace: window is already the active workspace's window");
       return false;
     }
     if (Object.values(state.workspaces).some((w) => w.backgroundWindowId === windowId)) {
-      console.warn("[VividWorkspaces] addWindowToWorkspace: window already belongs to a workspace");
+      console.warn("[Workspacer] addWindowToWorkspace: window already belongs to a workspace");
       return false;
     }
 
     if (targetWorkspaceId === state.activeWorkspaceId) {
       if (!(await WindowApi.windowExists(state.mainWindowId))) {
-        console.error("[VividWorkspaces] addWindowToWorkspace: active workspace's main window missing, aborting");
+        console.error("[Workspacer] addWindowToWorkspace: active workspace's main window missing, aborting");
         return false;
       }
       const tabs = await WindowApi.tabsInWindow(windowId);
@@ -303,7 +303,7 @@ export const WorkspaceManager = {
   async switchWorkspace(targetId) {
     const state = await Storage.read();
     if (!state.workspaces[targetId]) {
-      console.warn("[VividWorkspaces] switchWorkspace: unknown workspace", targetId);
+      console.warn("[Workspacer] switchWorkspace: unknown workspace", targetId);
       return false;
     }
     if (targetId === state.activeWorkspaceId) {
@@ -311,7 +311,7 @@ export const WorkspaceManager = {
       return true;
     }
     if (!(await WindowApi.windowExists(state.mainWindowId))) {
-      console.error("[VividWorkspaces] switchWorkspace: main window missing, run bootstrap");
+      console.error("[Workspacer] switchWorkspace: main window missing, run bootstrap");
       return false;
     }
 
@@ -332,7 +332,7 @@ export const WorkspaceManager = {
       // Empty workspace — give it one fresh tab so main isn't left blank.
       const newTab = await WindowApi.createTab(state.mainWindowId);
       if (!newTab) {
-        console.error("[VividWorkspaces] switchWorkspace: failed to create blank tab for empty workspace, aborting switch");
+        console.error("[Workspacer] switchWorkspace: failed to create blank tab for empty workspace, aborting switch");
         return false;
       }
       targetTabIds = [newTab.id];
@@ -347,7 +347,7 @@ export const WorkspaceManager = {
       const [first, ...rest] = oldTabIds;
       const win = await WindowApi.createWindowFromTab(first);
       if (!win) {
-        console.error("[VividWorkspaces] switchWorkspace: failed to create evacuation window, aborting switch (target tabs remain merged into main)");
+        console.error("[Workspacer] switchWorkspace: failed to create evacuation window, aborting switch (target tabs remain merged into main)");
         return false;
       }
       outgoingWindowId = win.id;
@@ -418,7 +418,7 @@ export const WorkspaceManager = {
     const ws = state.workspaces[workspaceId];
     if (!ws) return false;
     if (workspaceId === state.activeWorkspaceId) {
-      console.warn("[VividWorkspaces] cannot delete the active workspace; switch away first");
+      console.warn("[Workspacer] cannot delete the active workspace; switch away first");
       return false;
     }
 
@@ -452,7 +452,7 @@ export const WorkspaceManager = {
     const state = await Storage.read();
     const target = state.workspaces[targetWorkspaceId];
     if (!target) {
-      console.warn("[VividWorkspaces] moveTabToWorkspace: unknown workspace", targetWorkspaceId);
+      console.warn("[Workspacer] moveTabToWorkspace: unknown workspace", targetWorkspaceId);
       return false;
     }
     if (targetWorkspaceId === state.activeWorkspaceId) {
@@ -463,7 +463,7 @@ export const WorkspaceManager = {
 
     const tab = await WindowApi.getTab(tabId);
     if (!tab) {
-      console.warn("[VividWorkspaces] moveTabToWorkspace: tab not found", tabId);
+      console.warn("[Workspacer] moveTabToWorkspace: tab not found", tabId);
       return false;
     }
 
@@ -472,7 +472,7 @@ export const WorkspaceManager = {
       if (mainTabs.length <= 1) {
         const buffer = await WindowApi.createTab(state.mainWindowId);
         if (!buffer) {
-          console.error("[VividWorkspaces] moveTabToWorkspace: failed to create buffer tab, aborting move");
+          console.error("[Workspacer] moveTabToWorkspace: failed to create buffer tab, aborting move");
           return false;
         }
       }
@@ -483,7 +483,7 @@ export const WorkspaceManager = {
     } else {
       const win = await WindowApi.createWindowFromTab(tabId);
       if (!win) {
-        console.error("[VividWorkspaces] moveTabToWorkspace: failed to create target window, aborting move");
+        console.error("[Workspacer] moveTabToWorkspace: failed to create target window, aborting move");
         return false;
       }
       await Storage.mutate((s) => { s.workspaces[targetWorkspaceId].backgroundWindowId = win.id; });
