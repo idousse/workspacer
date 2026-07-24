@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Welcome to Workspacer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #17130f;
+      color: #e8eaed;
+      line-height: 1.55;
+      padding: 48px 20px 80px;
+    }
+    .wrap { max-width: 620px; margin: 0 auto; }
+    .hero { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+    .hero img { width: 56px; height: 56px; border-radius: 13px; }
+    h1 { font-size: 26px; margin: 0; }
+    .tagline { color: #b9b1a8; margin: 0 0 36px; font-size: 15px; }
+    h2 { font-size: 15px; margin: 34px 0 10px; letter-spacing: 0.01em; }
+    p { margin: 0 0 12px; color: #d6d0c9; font-size: 14px; }
+    ol { padding-left: 20px; color: #d6d0c9; font-size: 14px; }
+    ol li { margin-bottom: 6px; }
+    kbd {
+      background: #2a2521; border: 1px solid #443c34; border-radius: 4px;
+      padding: 1px 6px; font-size: 12px; font-family: inherit;
+    }
+    .note {
+      border: 1px solid #443c34; background: #1e1a16; border-radius: 10px;
+      padding: 16px 18px; margin: 14px 0;
+    }
+    .note h3 { margin: 0 0 6px; font-size: 14px; color: #ffb37e; }
+    .note p { margin: 0; color: #cfc7bf; font-size: 13.5px; }
+    .heads-up { color: #9aa0a6; font-size: 13px; margin-top: 6px; }
+    a { color: #ffb37e; }
+    .footer { margin-top: 40px; color: #8a8078; font-size: 12.5px; }
+    hr { border: none; border-top: 1px solid #2a2521; margin: 36px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img src="../icons/icon128.png" alt="Workspacer" />
+      <h1>Workspacer</h1>
+    </div>
+    <p class="tagline">Group your tabs into workspaces and switch instantly, with nothing ever reloading.</p>
+
+    <h2>Getting started</h2>
+    <ol>
+      <li>Click the Workspacer icon in your toolbar (or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>).</li>
+      <li>Hit <strong>+ New workspace</strong> to create one, then give it a name and an emoji.</li>
+      <li>Click a workspace to switch to it. Your other tabs stay open and loaded, exactly where you left them.</li>
+    </ol>
+
+    <hr />
+
+    <h2>Two things that are working as intended</h2>
+    <p class="heads-up">Because of how browsers let extensions manage tabs, you may notice these. They're expected, not bugs:</p>
+
+    <div class="note">
+      <h3>You'll see extra browser windows in your switcher</h3>
+      <p>
+        Each inactive workspace is kept alive in its own minimized window. That's
+        what lets a paused video stay paused and pages avoid reloading. So you may
+        see extra entries in Alt-Tab / Mission Control / the taskbar. That's your
+        other workspaces waiting in the background, not duplicates.
+      </p>
+    </div>
+
+    <div class="note">
+      <h3>After restarting your browser, workspaces regroup into one</h3>
+      <p>
+        Browsers assign new internal IDs to every window on restart, and an
+        extension can't tag a window to recognize it later. So after a restart,
+        your tabs all come back (nothing is lost) but they start out in a single
+        workspace. Just re-sort them into workspaces and carry on.
+      </p>
+    </div>
+
+    <hr />
+
+    <h2>Good to know</h2>
+    <p><strong>Pinned tabs</strong> stay visible in every workspace, just like normal.</p>
+    <p><strong>Your data stays local.</strong> Workspacer stores workspace names and icons in your browser only. Nothing is ever sent anywhere.</p>
+
+    <div class="footer">
+      You can reopen this page anytime from the project's README. Happy tab-wrangling.
+    </div>
+  </div>
+</body>
+</html>

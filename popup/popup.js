@@ -6,17 +6,35 @@
 const listEl = document.getElementById("workspaceList");
 const newBtn = document.getElementById("newWorkspaceBtn");
 const adoptBtn = document.getElementById("adoptWindowBtn");
+const adoptForm = document.getElementById("adoptForm");
+const adoptInput = document.getElementById("adoptInput");
 const unmanagedBanner = document.getElementById("unmanagedBanner");
+const errorBanner = document.getElementById("errorBanner");
 const workspaceTemplate = document.getElementById("workspaceTemplate");
 const iconPickerTemplate = document.getElementById("iconPickerTemplate");
 
 let emojiPalette = [];
+let errorTimer = null;
 
 async function send(type, payload) {
   const response = await chrome.runtime.sendMessage({ type, payload });
   if (response && response.error) throw new Error(response.error);
   return response;
 }
+
+/**
+ * Inline error banner, used instead of alert(). An extension popup closes
+ * the moment it loses focus, and a native alert() steals focus, so the
+ * popup would vanish out from under the dialog. This keeps the message
+ * inside the popup. Auto-dismisses after a few seconds; click to dismiss.
+ */
+function showError(message) {
+  errorBanner.textContent = message;
+  errorBanner.style.display = "block";
+  clearTimeout(errorTimer);
+  errorTimer = setTimeout(() => { errorBanner.style.display = "none"; }, 5000);
+}
+errorBanner.addEventListener("click", () => { errorBanner.style.display = "none"; });
 
 async function render() {
   // Tell the background which window this popup was opened from, so it can
@@ -35,6 +53,7 @@ async function render() {
 
   for (const ws of snapshot.workspaces) {
     const node = workspaceTemplate.content.firstElementChild.cloneNode(true);
+    node.dataset.id = ws.id;
     node.classList.toggle("active", ws.active);
     node.classList.toggle("audible", ws.audible);
     node.classList.toggle("can-add-window", unmanagedWindowId != null);
@@ -44,13 +63,14 @@ async function render() {
 
     node.addEventListener("click", async (e) => {
       if (e.target.closest("button")) return;
+      if (node.classList.contains("confirming")) return; // mid delete-confirm
       if (ws.active) {
         window.close();
         return;
       }
       const result = await send("switch-workspace", { workspaceId: ws.id });
       if (!result || !result.ok) {
-        alert("Could not switch workspace. Check the background service worker console for details.");
+        showError("Could not switch workspace. See the service worker console for details.");
         return;
       }
       window.close();
@@ -66,12 +86,12 @@ async function render() {
       if (ws.active) return; // hidden for the active row anyway, nothing to move "into" where you already are
       const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!activeTab) {
-        alert("Could not find the current tab.");
+        showError("Could not find the current tab.");
         return;
       }
       const result = await send("move-tab-to-workspace", { tabId: activeTab.id, workspaceId: ws.id });
       if (!result || !result.ok) {
-        alert(`Could not move the tab into "${ws.title}". Check the background service worker console for details.`);
+        showError(`Could not move the tab into "${ws.title}".`);
         return;
       }
       render();
@@ -85,7 +105,7 @@ async function render() {
         workspaceId: ws.id
       });
       if (!result || !result.ok) {
-        alert(`Could not add this window to "${ws.title}". Check the background service worker console for details.`);
+        showError(`Could not add this window to "${ws.title}".`);
         return;
       }
       // This popup lives in the window we just consumed, so it's about to
@@ -98,20 +118,49 @@ async function render() {
       startRename(node, ws);
     });
 
-    node.querySelector(".delete-btn").addEventListener("click", async (e) => {
+    node.querySelector(".delete-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       if (ws.active) return; // backend disallows deleting the active workspace; button is hidden for it anyway
-      const tabCount = ws.tabs.length;
-      const confirmed = confirm(
-        `Delete "${ws.title}"? This will close ${tabCount} tab${tabCount === 1 ? "" : "s"}.`
-      );
-      if (!confirmed) return;
-      await send("delete-workspace", { workspaceId: ws.id, closeTabs: true });
-      render();
+      startDeleteConfirm(node, ws);
     });
 
     listEl.appendChild(node);
   }
+}
+
+/**
+ * Replace a workspace row's contents with an inline "Cancel / Delete"
+ * confirmation, instead of a native confirm() dialog (which would close the
+ * popup by stealing focus). Cancel re-renders; Delete performs the delete.
+ */
+function startDeleteConfirm(node, ws) {
+  const tabCount = ws.tabs.length;
+  node.classList.add("confirming");
+  node.innerHTML = "";
+
+  const msg = document.createElement("span");
+  msg.className = "confirm-msg";
+  msg.textContent = `Delete? Closes ${tabCount} tab${tabCount === 1 ? "" : "s"}.`;
+
+  const cancel = document.createElement("button");
+  cancel.className = "confirm-cancel";
+  cancel.textContent = "Cancel";
+  cancel.addEventListener("click", (e) => { e.stopPropagation(); render(); });
+
+  const del = document.createElement("button");
+  del.className = "confirm-delete";
+  del.textContent = "Delete";
+  del.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const result = await send("delete-workspace", { workspaceId: ws.id, closeTabs: true });
+    if (!result || !result.ok) {
+      showError(`Could not delete "${ws.title}".`);
+      return;
+    }
+    render();
+  });
+
+  node.append(msg, cancel, del);
 }
 
 /**
@@ -187,21 +236,43 @@ function startRename(node, ws) {
   input.addEventListener("blur", commit);
 }
 
+// Create a workspace instantly with a default name (no prompt() dialog),
+// then drop straight into inline rename on the new row so the user can type
+// a name if they want. The popup stays open so they see the result.
 newBtn.addEventListener("click", async () => {
-  const title = prompt("Workspace name", "New Workspace");
-  if (!title || !title.trim()) return;
-  await send("create-workspace", { title: title.trim() });
-  window.close();
+  const result = await send("create-workspace", {});
+  const id = result && result.id;
+  await render();
+  if (!id) return;
+  const row = listEl.querySelector(`[data-id="${id}"]`);
+  if (row) startRename(row, { id, title: "New Workspace" });
 });
 
-adoptBtn.addEventListener("click", async () => {
+// Adopt the current unmanaged window as a new workspace. Reveal an inline
+// name field (instead of prompt()); adopting consumes this window, so the
+// name is captured here rather than renamed afterward.
+adoptBtn.addEventListener("click", () => {
+  adoptBtn.style.display = "none";
+  adoptForm.style.display = "flex";
+  adoptInput.value = "";
+  adoptInput.focus();
+});
+
+adoptInput.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    adoptForm.style.display = "none";
+    adoptBtn.style.display = "block";
+  }
+});
+
+adoptForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
   const windowId = Number(adoptBtn.dataset.windowId);
   if (!windowId) return;
-  const title = prompt("Workspace name for this window", "New Workspace");
-  if (!title || !title.trim()) return;
-  const result = await send("adopt-window", { windowId, title: title.trim() });
+  const title = adoptInput.value.trim() || undefined; // backend defaults the name
+  const result = await send("adopt-window", { windowId, title });
   if (!result || !result.ok) {
-    alert("Could not adopt this window. Check the background service worker console for details.");
+    showError("Could not adopt this window. See the service worker console for details.");
     return;
   }
   window.close();
