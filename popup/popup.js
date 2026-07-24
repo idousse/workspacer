@@ -1,4 +1,4 @@
-// Popup controller — deliberately minimal: emoji icon, name, tab count,
+// Popup controller, deliberately minimal: emoji icon, name, tab count,
 // active check, click-to-switch, rename, delete, move-current-tab-here,
 // + New. No tab lists here; the popup itself stays a small dropdown like
 // Vivaldi's, not a persistent panel.
@@ -20,7 +20,7 @@ async function send(type, payload) {
 
 async function render() {
   // Tell the background which window this popup was opened from, so it can
-  // tell us back whether that window is "unmanaged" — i.e. one the user
+  // tell us back whether that window is "unmanaged", i.e. one the user
   // opened by hand (Cmd/Ctrl+N) that isn't main and isn't any workspace's
   // background window yet, and so could be offered up for adoption.
   const currentWindow = await chrome.windows.getCurrent();
@@ -50,7 +50,7 @@ async function render() {
       }
       const result = await send("switch-workspace", { workspaceId: ws.id });
       if (!result || !result.ok) {
-        alert("Could not switch workspace — check the background service worker console for details.");
+        alert("Could not switch workspace. Check the background service worker console for details.");
         return;
       }
       window.close();
@@ -63,7 +63,7 @@ async function render() {
 
     node.querySelector(".move-btn").addEventListener("click", async (e) => {
       e.stopPropagation();
-      if (ws.active) return; // hidden for the active row anyway — nothing to move "into" where you already are
+      if (ws.active) return; // hidden for the active row anyway, nothing to move "into" where you already are
       const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!activeTab) {
         alert("Could not find the current tab.");
@@ -71,7 +71,7 @@ async function render() {
       }
       const result = await send("move-tab-to-workspace", { tabId: activeTab.id, workspaceId: ws.id });
       if (!result || !result.ok) {
-        alert(`Could not move the tab into "${ws.title}" — check the background service worker console for details.`);
+        alert(`Could not move the tab into "${ws.title}". Check the background service worker console for details.`);
         return;
       }
       render();
@@ -85,11 +85,11 @@ async function render() {
         workspaceId: ws.id
       });
       if (!result || !result.ok) {
-        alert(`Could not add this window to "${ws.title}" — check the background service worker console for details.`);
+        alert(`Could not add this window to "${ws.title}". Check the background service worker console for details.`);
         return;
       }
       // This popup lives in the window we just consumed, so it's about to
-      // close on its own anyway — close explicitly for a clean feel.
+      // close on its own anyway, so close explicitly for a clean feel.
       window.close();
     });
 
@@ -116,7 +116,7 @@ async function render() {
 
 /**
  * Show/hide the emoji grid right below a workspace row. Only one picker is
- * open at a time — opening a new one closes whichever was already open.
+ * open at a time; opening a new one closes whichever was already open.
  */
 function toggleIconPicker(node, ws) {
   const existing = listEl.querySelector(".icon-picker");
@@ -201,7 +201,7 @@ adoptBtn.addEventListener("click", async () => {
   if (!title || !title.trim()) return;
   const result = await send("adopt-window", { windowId, title: title.trim() });
   if (!result || !result.ok) {
-    alert("Could not adopt this window — check the background service worker console for details.");
+    alert("Could not adopt this window. Check the background service worker console for details.");
     return;
   }
   window.close();
