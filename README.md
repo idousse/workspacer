@@ -6,10 +6,14 @@
 
 **Vivaldi-style browser workspaces for Chrome & Brave. Switch instantly, with nothing ever reloading.**
 
+[![Available in the Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/workspacer/hkooobedikdgcbnhihnkpcgibmpkafma)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![Vanilla JS](https://img.shields.io/badge/Vanilla-JS-f7df1e)](#)
 [![No data collected](https://img.shields.io/badge/data%20collected-none-1e8e3e)](#privacy)
 [![License: MIT](https://img.shields.io/badge/License-MIT-informational)](LICENSE)
+
+### [→ Install Workspacer from the Chrome Web Store](https://chromewebstore.google.com/detail/workspacer/hkooobedikdgcbnhihnkpcgibmpkafma)
+
+Works in Google Chrome and Brave.
 
 </div>
 
@@ -36,12 +40,35 @@ It's a single-window mental model backed by a deliberately unusual implementatio
 
 ## Installation
 
-Until it's on the Chrome Web Store, load it unpacked:
+### From the Chrome Web Store (recommended)
 
-1. Open `chrome://extensions` (or `brave://extensions`).
-2. Enable **Developer mode** (top-right).
-3. Click **Load unpacked** and select this project folder.
-4. Click the Workspacer toolbar icon (or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>) to open the popup.
+1. Open the [Workspacer listing](https://chromewebstore.google.com/detail/workspacer/hkooobedikdgcbnhihnkpcgibmpkafma).
+2. Click **Add to Chrome** (the same button works in Brave).
+3. Click the Workspacer icon in your toolbar, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>, to open the popup.
+
+A welcome tab opens the first time so you know what to expect.
+
+### From source (for development)
+
+1. Clone or download this repository.
+2. Open `chrome://extensions` (or `brave://extensions`).
+3. Enable **Developer mode** (top-right).
+4. Click **Load unpacked** and select the project folder.
+
+## Using Workspacer
+
+Open the popup (toolbar icon or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd>). Everything lives there:
+
+- **Create a workspace:** click **+ New workspace**. It appears instantly with a default name, ready for you to type a new one. New tabs you open while it's active belong to it.
+- **Switch:** click any workspace in the list. Your current tabs slip into the background (still loaded) and that workspace's tabs come to the front. Nothing reloads.
+- **Give it an emoji:** click the icon on the left of a row and pick from the grid, or type/paste your own to add it.
+- **Rename:** click the ✎ button (or the name) and type.
+- **Move the current tab** into another workspace: click the ↪ button on that workspace's row.
+- **Delete:** click ✕, then confirm. You choose whether its tabs close.
+- **Add a window you already have open:** open the popup from that window and use **Add as new workspace**, or the ⊞ button to merge it into an existing workspace.
+- **See what's making noise:** a 🔊 shows on whichever workspace is currently playing audible sound.
+
+Pinned tabs stay visible in every workspace, just like normal.
 
 ## Keyboard shortcuts
 
@@ -125,8 +152,6 @@ Workspacer collects, transmits, and stores **no** personal data. All state is lo
 
 ## Roadmap
 
-- Replace native `prompt`/`confirm` dialogs with inline UI throughout.
-- First-run onboarding explaining the windows model and restart behavior.
 - Drag-to-reorder workspaces.
 - Direct "jump to workspace N" shortcuts.
 
